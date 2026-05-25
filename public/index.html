@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>滑坡地质灾害预测系统 - 专业版</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>🏔️ 滑坡地质灾害预测系统</h1>
+        
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="single">📊 单坡分析</button>
+            <button class="tab-btn" data-tab="regional">🗺️ 区域评估</button>
+        </div>
+        
+        <div class="tab-content active" id="single-tab">
+            <div class="main-content">
+                <div class="panel">
+                    <h2>📝 参数输入</h2>
+                    <form id="predictionForm">
+                        <div class="form-group">
+                            <label for="slope">山坡坡度 (°):</label>
+                            <input type="range" id="slope" min="5" max="60" value="30">
+                            <span id="slopeValue">30</span>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="soilType">土质类型:</label>
+                            <select id="soilType">
+                                <option value="sand">砂土</option>
+                                <option value="clay">黏土</option>
+                                <option value="rock">岩石</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="soilDepth">土层厚度 (m):</label>
+                            <input type="range" id="soilDepth" min="2" max="30" value="10">
+                            <span id="soilDepthValue">10</span>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="rainfall">累计降雨量 (mm):</label>
+                            <input type="range" id="rainfall" min="0" max="500" value="50">
+                            <span id="rainfallValue">50</span>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="rainDuration">降雨时长 (小时):</label>
+                            <input type="range" id="rainDuration" min="1" max="72" value="24">
+                            <span id="rainDurationValue">24</span>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="infiltration">入渗系数:</label>
+                            <input type="range" id="infiltration" min="0.1" max="0.9" step="0.1" value="0.5">
+                            <span id="infiltrationValue">0.5</span>
+                        </div>
+                        
+                        <div class="section-divider">
+                            <span>🏗️ 治理方案</span>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="enablePiles"> 启用抗滑桩治理
+                            </label>
+                        </div>
+                        
+                        <div id="pileParams" style="display: none;">
+                            <div class="form-group">
+                                <label for="pileCount">桩数量:</label>
+                                <input type="range" id="pileCount" min="1" max="10" value="3">
+                                <span id="pileCountValue">3</span>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="pileDiameter">桩直径 (m):</label>
+                                <input type="range" id="pileDiameter" min="0.5" max="3" step="0.1" value="1.5">
+                                <span id="pileDiameterValue">1.5</span>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="pileLength">桩长度 (m):</label>
+                                <input type="range" id="pileLength" min="5" max="30" value="15">
+                                <span id="pileLengthValue">15</span>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="pilePosition">桩位置 (%坡面):</label>
+                                <input type="range" id="pilePosition" min="20" max="80" value="50">
+                                <span id="pilePositionValue">50</span>
+                            </div>
+                        </div>
+                        
+                        <div class="button-group">
+                            <button type="submit" class="btn">开始预测</button>
+                            <button type="button" class="btn btn-secondary" id="compareBtn">方案对比</button>
+                        </div>
+                    </form>
+                </div>
+                
+                <div class="canvas-panel">
+                    <div class="canvas-tabs">
+                        <button class="canvas-tab-btn active" data-canvas="slope">坡面视图</button>
+                        <button class="canvas-tab-btn" data-canvas="infiltration">入渗模拟</button>
+                        <button class="canvas-tab-btn" data-canvas="comparison">方案对比</button>
+                    </div>
+                    <canvas id="slopeCanvas" width="500" height="400"></canvas>
+                    <div class="animation-controls">
+                        <button id="playAnimation">▶️ 播放动画</button>
+                        <button id="pauseAnimation">⏸️ 暂停</button>
+                        <button id="resetAnimation">🔄 重置</button>
+                    </div>
+                </div>
+                
+                <div class="panel result-panel">
+                    <h2>📈 预测结果</h2>
+                    <div id="result">
+                        <p class="placeholder">请输入参数并点击开始预测</p>
+                    </div>
+                    
+                    <div id="comparisonResult" style="display: none; margin-top: 20px;">
+                        <h3>⚖️ 治理前后对比</h3>
+                        <div id="comparisonData"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="regional-tab">
+            <div class="main-content">
+                <div class="panel">
+                <h2>🗺️ 区域评估设置</h2>
+                
+                <div class="form-group">
+                    <label>🖼️ 导入地形图:</label>
+                    <input type="file" id="mapUpload" accept="image/*" class="file-input">
+                    <p class="hint">支持上传地形图片进行区域评估设置</p>
+                </div>
+                
+                <div class="form-group">
+                    <label for="gridSize">网格划分:</label>
+                    <input type="range" id="gridSize" min="3" max="10" value="5">
+                    <span id="gridSizeValue">5x5</span>
+                </div>
+                
+                <div class="form-group">
+                    <label for="regionalSoil">区域土质:</label>
+                    <select id="regionalSoil">
+                        <option value="mixed">混合土质分布</option>
+                        <option value="sand">以砂土为主</option>
+                        <option value="clay">以黏土为主</option>
+                        <option value="rock">以岩石为主</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="regionalRain">区域降雨量 (mm):</label>
+                    <input type="range" id="regionalRain" min="0" max="500" value="100">
+                    <span id="regionalRainValue">100</span>
+                </div>
+                
+                <div class="button-group">
+                    <button type="button" class="btn" id="batchEvaluateBtn">批量评估</button>
+                    <button type="button" class="btn btn-secondary" id="exportReportBtn">导出报告</button>
+                </div>
+            </div>
+            
+            <div class="canvas-panel">
+                <h2>🗺️ 区域风险地图</h2>
+                <canvas id="mapCanvas" width="500" height="400"></canvas>
+                <div class="legend">
+                    <div class="legend-item"><span class="legend-color risk-low"></span> 低风险</div>
+                    <div class="legend-item"><span class="legend-color risk-medium"></span> 中风险</div>
+                    <div class="legend-item"><span class="legend-color risk-high"></span> 高风险</div>
+                </div>
+            </div>
+            
+            <div class="panel result-panel">
+                <h2>📊 批量评估结果</h2>
+                <div id="batchResult">
+                    <p class="placeholder">请导入地图并点击批量评估</p>
+                </div>
+                <div id="batchStats" style="margin-top: 20px;"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="app.js"></script>
+</body>
+</html>
